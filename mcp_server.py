@@ -1,5 +1,5 @@
 from mcp.server.fastmcp import FastMCP
-
+from pydantic import Field
 mcp = FastMCP("DocumentMCP", log_level="ERROR")
 
 
@@ -12,8 +12,26 @@ docs = {
     "spec.txt": "These specifications define the technical requirements for the equipment.",
 }
 
-# TODO: Write a tool to read a doc
-# TODO: Write a tool to edit a doc
+
+@mcp.tool(name='read_document', description='Read the contents of the document and return the content as a string')
+def read_document(doc_id:str =  Field('id of the document to read')):
+    if doc_id not in docs:
+        raise ValueError(f'document id {doc_id} not found')
+    return docs[doc_id]
+
+@mcp.tool(name='edit_document', description='Edit a document by replacing a string in the document with new string')
+def edit_document(
+    doc_id: str = Field('id of the document to edit'),
+    old_string: str = Field('the text to be replace, must match exactly, including whitespaced'),
+    new_string: str = Field('the new text to insert in place of the new text')
+    ):
+    if doc_id not in docs:
+        raise ValueError(f'document id {doc_id} not found')
+    doc = docs[doc_id]
+    if old_string not in doc:
+        raise ValueError(f'old string not found in the doc id: {doc_id}')
+    docs[doc_id] = doc.replace(old_string, new_string)
+
 # TODO: Write a resource to return all doc id's
 # TODO: Write a resource to return the contents of a particular doc
 # TODO: Write a prompt to rewrite a doc in markdown format
